@@ -1,0 +1,192 @@
+{
+  "entities": {
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Public showroom configuration and Google Review linkage for SB Jewellers Baramatikar.",
+      "type": "object",
+      "properties": {
+        "storeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name of the jewellery showroom."
+        },
+        "branchTag": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60,
+          "description": "Branch or showroom subtitle."
+        },
+        "minWeightM": {
+          "type": "number",
+          "description": "Bayesian minimum review weight m (1 to 50)."
+        },
+        "googlePlaceId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Verified Google Maps Place ID."
+        },
+        "googlePlaceName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Verified Google Business listing name."
+        },
+        "googlePlaceAddress": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Verified Google Business formatted address."
+        },
+        "googleReviewUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Direct Google Write-a-Review URL."
+        },
+        "googleMapsReviewsUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Public Google Maps reviews URL."
+        },
+        "qrMode": {
+          "type": "string",
+          "enum": ["smart_app", "direct_google", "apps_script"],
+          "description": "Active QR code routing mode."
+        },
+        "webAppUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Optional external Google Apps Script /exec URL."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest config update."
+        }
+      },
+      "required": [
+        "storeName",
+        "branchTag",
+        "minWeightM",
+        "googlePlaceId",
+        "googlePlaceName",
+        "googlePlaceAddress",
+        "googleReviewUrl",
+        "googleMapsReviewsUrl",
+        "qrMode",
+        "webAppUrl",
+        "updatedAt"
+      ]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Showroom staff member eligible for QR code attribution and monthly leaderboard.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Staff member full display name."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the staff member is active for new QR scans."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when staff member was added."
+        }
+      },
+      "required": ["name", "active", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer service review attributed to a specific showroom staff member.",
+      "type": "object",
+      "properties": {
+        "staffId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document ID of the attributed StaffMember."
+        },
+        "staffName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Canonical staff member name matching /staff/{staffId}."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Customer display name (optional, defaults to Walk-in Guest)."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Integer star rating from 1 to 5."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Optional short feedback text."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "ISO date YYYY-MM-DD used for monthly aggregation."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["manual", "qr_scan", "google_import"],
+          "description": "Origin channel of the review."
+        },
+        "googleReviewId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160,
+          "description": "Optional Google Places review identifier to prevent duplicate imports."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when review was recorded."
+        }
+      },
+      "required": [
+        "staffId",
+        "staffName",
+        "customerName",
+        "rating",
+        "comment",
+        "date",
+        "source",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/store_config/{configId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Singleton showroom configuration document (configId = 'main')."
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Active showroom staff roster (no PII)."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer reviews attributed to individual staff members."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SB Jewellers Baramatikar — Staff Review Tracker",
+  "description": "Lifetime-free, ultra-fast Staff Review Tracker with live Rating of the Month leaderboard, Bayesian weighted monthly scoring, and copy-paste Google Sheets + Apps Script Web App kit.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
