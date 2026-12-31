@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import { ScanReviewClient } from '@/components/ScanReviewClient';
 
+export const dynamic = 'force-dynamic';
+
 export default function ScanPage() {
   return (
     <Suspense
